@@ -1,0 +1,17 @@
+case "$-" in *i*) ;; *) return 0 2>/dev/null || exit 0 ;; esac
+[ "${TERM_PROGRAM:-}" = "WezTerm" ] || return 0 2>/dev/null || exit 0
+
+# WezTerm shell integration (OSC 7: biezacy katalog w pasku statusu, nowe karty w tym samym katalogu)
+for f in /etc/profile.d/wezterm.sh /usr/share/wezterm/shell-integration/wezterm.sh /usr/etc/profile.d/wezterm.sh; do
+  [ -r "$f" ] && . "$f" && break
+done
+
+# Ekran powitalny: raz na okno (LEGENDARY_WELCOME=0 wylacza)
+if [ "${LEGENDARY_WELCOME:-1}" != "0" ] && [ -z "${LEGENDARY_WELCOME_SHOWN:-}" ]; then
+  export LEGENDARY_WELCOME_SHOWN=1
+  d=/usr/share/legendaryos; [ -r "$d/logo.ansi" ] || d="${XDG_DATA_HOME:-$HOME/.local/share}/legendaryos"
+  [ -r "$d/logo.ansi" ] && cat "$d/logo.ansi"
+  . /etc/os-release 2>/dev/null
+  printf '\033[38;2;155;77;255m%s\033[0m  \033[38;2;169;159;208mkernel %s\033[0m\n' "${PRETTY_NAME:-LegendaryOS}" "$(uname -r)"
+  printf '\033[38;2;108;95;160mCTRL+A = leader  |  CTRL+A f = czcionka  |  CTRL+SHIFT+P = paleta komend\033[0m\n\n'
+fi
